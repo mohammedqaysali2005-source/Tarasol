@@ -1,0 +1,221 @@
+<UserControl x:Class="Tarasol.Desktop.Wpf.Views.LetterEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Tarasol.Desktop.Wpf.Views.Controls"
+             FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="محرر الخطابات الرسمية والقوالب" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="{Binding BrandingSubtitleAr}" Style="{StaticResource PageSubtitleStyle}" />
+            <WrapPanel Margin="0,10,0,0" VerticalAlignment="Center">
+                <Button Style="{StaticResource SecondaryButtonStyle}" Content="طباعة مباشرة" Margin="0,2,6,2" Command="{Binding PrintLetterCommand}" />
+                <Button Style="{StaticResource SecondaryButtonStyle}" Content="تصدير وورد (.docx)" Margin="0,2,6,2" Command="{Binding ExportWordCommand}" />
+                <Button Style="{StaticResource SecondaryButtonStyle}" Content="حفظ ورفع كمرفق" Margin="0,2,6,2" Command="{Binding SaveAsAttachmentCommand}" />
+                <Button Style="{StaticResource GoldButtonStyle}" Content="اعتماد وتوقيع إلكتروني" Margin="0,2,6,2" Command="{Binding RequestDigitalSignatureCommand}" />
+                <Button Style="{StaticResource PrimaryButtonStyle}" Content="اعتماد وتصدير PDF" Margin="0,2,6,2" Command="{Binding ExportPdfCommand}" />
+            </WrapPanel>
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="{StaticResource ForestTintBrush}" BorderBrush="{StaticResource PrimaryForestBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,8"
+                Visibility="{Binding SuccessMessage, Converter={StaticResource NullToVisibilityConverter}}">
+            <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource PrimaryForestBrush}" TextWrapping="Wrap" />
+        </Border>
+        <Border Grid.Row="1" Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,8"
+                Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}">
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" />
+        </Border>
+
+        <!-- 42% / 58% RTL Split -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="42*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="58*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Editor Pane -->
+            <Border Grid.Column="0" Style="{StaticResource TarasolCardStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="قالب الخطاب الرسمي" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" DisplayMemberPath="NameAr" controls:InputHintHelper.Placeholder="اختر قالباً رسمياً..." Margin="0,0,0,10" />
+
+                        <TextBlock Text="ربط بمعاملة قائمة (اختياري — اتركه فارغاً لخطاب حر)" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding RecentCorrespondences}" SelectedItem="{Binding LinkedCorrespondence}" DisplayMemberPath="Subject" controls:InputHintHelper.Placeholder="اختر معاملة أو اتركه فارغاً..." Margin="0,0,0,10" />
+
+                        <Expander Header="تخصيص ترويسة هذا الخطاب" IsExpanded="{Binding IsHeaderCustomizerExpanded}" Margin="0,0,0,12" Padding="8" Background="{StaticResource WarmMutedBrush}">
+                            <StackPanel Margin="0,8,0,0">
+                                <TextBlock Text="يمين الترويسة (سطر لكل بند)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource TarasolTextBoxStyle}" AcceptsReturn="True" Height="62" TextWrapping="Wrap"
+                                         Text="{Binding CustomRightHeader, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+
+                                <TextBlock Text="يسار الترويسة (المتغيرات المتاحة: {{RegistryNumber}}, {{HijriDate}}, {{GregorianDate}})" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource TarasolTextBoxStyle}" AcceptsReturn="True" Height="62" TextWrapping="Wrap"
+                                         Text="{Binding CustomLeftHeader, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+
+                                <TextBlock Text="تذييل الورقة المخصص" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource TarasolTextBoxStyle}"
+                                         Text="{Binding CustomFooterText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+
+                                <CheckBox Content="تضمين رمز التحقق الرقمي QR والباركود بالخطاب" IsChecked="{Binding ShowQrAndBarcode}" Margin="0,0,0,6" />
+                                <CheckBox Content="نسخة تسليم رسمية نظيفة (بدون شبكة خلفية — للجهات الخارجية فقط)" IsChecked="{Binding CleanOfficialDelivery}" />
+                            </StackPanel>
+                        </Expander>
+
+                        <TextBlock Text="الجهة / المخاطب" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding RecipientLine, UpdateSourceTrigger=PropertyChanged}" controls:InputHintHelper.Placeholder="مثال: الأخ/ مدير عام ... المحترم" Margin="0,0,0,10" />
+
+                        <TextBlock Text="الموضوع" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding LetterSubject, UpdateSourceTrigger=PropertyChanged}" controls:InputHintHelper.Placeholder="أدخل موضوع الخطاب الرسمي..." Margin="0,0,0,10" />
+
+                        <TextBlock Text="نص الخطاب الرسمي" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource TarasolTextBoxStyle}" Height="185" AcceptsReturn="True" TextWrapping="Wrap"
+                                 Text="{Binding LetterBody, UpdateSourceTrigger=PropertyChanged}" controls:InputHintHelper.Placeholder="اكتب نص الخطاب الرسمي هنا..." Margin="0,0,0,10" />
+
+                        <TextBlock Text="التوقيع والختم" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding SignatureFooter, UpdateSourceTrigger=PropertyChanged}" controls:InputHintHelper.Placeholder="مثال: رئيس الجهة / مدير عام..." />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Live A4 Paper Preview -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Background="{StaticResource WarmMutedBrush}" Padding="20">
+                <Border Background="#FFFFFF" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="1" MaxWidth="650" MinHeight="740" Padding="38">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <!-- Faint Original Logo Watermark (driven by Admin Branding opacity) -->
+                        <Image Grid.RowSpan="2"
+                               Source="pack://application:,,,/Tarasol.Desktop.Wpf;component/Assets/Brand/Logo_Primary_Color_Transparent.png"
+                               FlowDirection="LeftToRight"
+                               Width="290"
+                               Height="290"
+                               Opacity="{Binding PreviewWatermarkOpacity}"
+                               Visibility="{Binding ShowWatermarkLogo, Converter={StaticResource BoolToVisibilityConverter}}"
+                               Stretch="Uniform"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               IsHitTestVisible="False" />
+                        <StackPanel Grid.Row="0">
+                            <!-- Dynamic Official Centered 3-Column Letterhead -->
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding PreviewRightLine1}" FontFamily="{StaticResource SovereignDocumentFont}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource PrimaryForestBrush}" TextAlignment="Center" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding PreviewMinistryLineAr}" FontFamily="{StaticResource SovereignDocumentFont}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource RoyalGoldBrush}" TextAlignment="Center" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding PreviewRightLine2}" FontFamily="{StaticResource SovereignDocumentFont}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource DeepForestBrush}" TextAlignment="Center" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding PreviewRightLine3}" FontFamily="{StaticResource SovereignDocumentFont}" FontSize="10.5" Foreground="{StaticResource InkSecondaryBrush}" TextAlignment="Center" HorizontalAlignment="Center" />
+                                </StackPanel>
+
+                                <controls:EmblemControl Grid.Column="1" EmblemSize="82" LogoTone="Color" ShowTitle="False"
+                                                         CustomLogoSource="{Binding CustomLogoSource}"
+                                                         Visibility="{Binding ShowEmblemInLetterhead, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                         HorizontalAlignment="Center" Margin="12,0" />
+
+                                <StackPanel Grid.Column="2" FlowDirection="LeftToRight" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding PreviewCountryEn}" FontFamily="{StaticResource SovereignDocumentFont}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryForestBrush}" TextAlignment="Center" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding PreviewMinistryEn}" FontFamily="{StaticResource SovereignDocumentFont}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RoyalGoldBrush}" TextAlignment="Center" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding PreviewAuthorityEn}" FontFamily="{StaticResource SovereignDocumentFont}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource DeepForestBrush}" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Official Double Divider bound to Branding colors -->
+                            <StackPanel Margin="0,4,0,8"
+                                        Visibility="{Binding ShowDividerLine, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Border Height="2" Background="{StaticResource PrimaryForestBrush}" />
+                                <Border Height="1.5" Background="{StaticResource RoyalGoldBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding PreviewLeftRendered}" FontFamily="{StaticResource SovereignDocumentFont}" FontSize="11.5" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,0,0,16" />
+
+                            <TextBlock Text="{Binding RecipientLine}" FontFamily="{StaticResource AmiriFont}" FontSize="18" FontWeight="Bold" Margin="0,0,0,14" />
+                            <TextBlock Text="{Binding LetterSubject, StringFormat='الموضوع: {0}'}" FontFamily="{StaticResource AmiriFont}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PrimaryForestBrush}" Margin="0,0,0,16" />
+
+                            <TextBlock Text="{Binding LetterBody}" FontFamily="{StaticResource AmiriFont}" FontSize="16" LineHeight="32" TextWrapping="Wrap" Margin="0,0,0,42" />
+
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" BorderBrush="{StaticResource PrimaryForestBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6"
+                                        Visibility="{Binding ShowQrAndBarcode, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <TextBlock Text="QR + Code-128 للتحقق" FontSize="10.5" Foreground="{StaticResource PrimaryForestBrush}" />
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{Binding SignatureFooter}" FontFamily="{StaticResource AmiriFont}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,0,20,0" />
+                            </Grid>
+                        </StackPanel>
+
+                        <Border Grid.Row="1" BorderBrush="{StaticResource RoyalGoldBrush}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+                            <TextBlock Text="{Binding CustomFooterText}" FontSize="10.5" Foreground="{StaticResource InkSecondaryBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" />
+                        </Border>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- PKI Digital Signature PIN Overlay Modal -->
+        <Border Grid.Row="0" Grid.RowSpan="3" Background="#88000000"
+                Visibility="{Binding IsSignModalOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource TarasolCardStyle}" Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="22">
+                <StackPanel>
+                    <TextBlock Text="الاعتماد والتوقيع الإلكتروني المشفّر (ECDSA PKI)" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,8" />
+                    <TextBlock Text="يتم توقيع الخطاب بشهادتك الرقمية المعتمدة وتوثيقه بـ SHA-256 ورمز QR التحققي في الخزنة المشفّرة." Style="{StaticResource PageSubtitleStyle}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                    <Border Background="{StaticResource WarmMutedBrush}" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="{Binding MySignatureProfile.PrintedTitleAr, StringFormat='الصفة المعتمدة: {0}'}" FontWeight="SemiBold" Margin="0,0,0,3" />
+                            <TextBlock Text="{Binding MySignatureProfile.CertificateSerial, StringFormat='الشهادة: {0}'}" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Visibility="{Binding AvailableDelegations.Count, Converter={StaticResource CountToVisibilityConverter}}" Margin="0,0,0,10">
+                        <TextBlock Text="التوقيع بالإنابة (تفويض ساري المفعول — اختياري)" Style="{StaticResource FieldLabelStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox Grid.Column="0" Style="{StaticResource TarasolComboBoxStyle}"
+                                      ItemsSource="{Binding AvailableDelegations}"
+                                      SelectedItem="{Binding SelectedDelegation}"
+                                      DisplayMemberPath="DelegatorNameAr" />
+                            <Button Grid.Column="1" Style="{StaticResource CompactSecondaryButtonStyle}" Content="أصيل" Margin="6,0,0,0"
+                                    Command="{Binding ClearDelegationSelectionCommand}" ToolTip="إلغاء الإنابة والتوقيع بصفة أصيلة" />
+                        </Grid>
+                    </StackPanel>
+
+                    <CheckBox Content="تضمين صورة الختم الرسمي المعتمد مع كتلة التوقيع" IsChecked="{Binding IncludeOfficialStamp}" Margin="0,0,0,10" />
+
+                    <TextBlock Text="رمز التوقيع الشخصي (Signing PIN) *" Style="{StaticResource FieldLabelStyle}" />
+                    <PasswordBox Style="{StaticResource TarasolPasswordBoxStyle}"
+                                 controls:PasswordBoxHelper.BoundPassword="{Binding SigningPinInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 controls:InputHintHelper.Placeholder="أدخل رمز التوقيع (6-12 خانة)..."
+                                 Margin="0,0,0,10" />
+
+                    <Border Background="{StaticResource DangerBgBrush}" CornerRadius="6" Padding="8,6" Margin="0,0,0,10"
+                            Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                        <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" FontSize="12" />
+                    </Border>
+
+                    <WrapPanel HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="إلغاء" Margin="0,0,8,0" Command="{Binding CancelDigitalSignatureCommand}" />
+                        <Button Style="{StaticResource GoldButtonStyle}" Content="تأكيد التوقيع والاعتماد" Command="{Binding ConfirmDigitalSignatureCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,500 @@
+<Window x:Class="Tarasol.Desktop.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Tarasol.Desktop.Wpf.Views.Controls"
+        xmlns:views="clr-namespace:Tarasol.Desktop.Wpf.Views"
+        xmlns:vm="clr-namespace:Tarasol.Desktop.Wpf.ViewModels"
+        xmlns:api="clr-namespace:Tarasol.Desktop.Wpf.Api"
+        xmlns:svc="clr-namespace:Tarasol.Desktop.Wpf.Services"
+        Title="{Binding WindowBrandTitle, FallbackValue='تراسل — المنظومة المؤسسية للمراسلات'}"
+        Icon="pack://application:,,,/Tarasol.Desktop.Wpf;component/Assets/Brand/TarasulDesktop.ico"
+        FlowDirection="RightToLeft"
+        FontFamily="{StaticResource AlexandriaFont}"
+        Background="{StaticResource ParchmentBgBrush}"
+        Foreground="{StaticResource InkPrimaryBrush}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Height="740"
+        Width="1360"
+        MinHeight="640"
+        MinWidth="1060"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="OnWindowPreviewKeyDown">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+            <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:NotificationsViewModel}">
+            <views:NotificationsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CorrespondenceListViewModel}">
+            <views:CorrespondenceListView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CorrespondenceCardViewModel}">
+            <views:CorrespondenceCardView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LetterEditorViewModel}">
+            <views:LetterEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
+            <views:ProfileView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ScannerStagingViewModel}">
+            <views:ScannerStagingView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ReferralsInboxViewModel}">
+            <views:ReferralsInboxView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RoutingDispatchViewModel}">
+            <views:RoutingDispatchView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DirectoryViewModel}">
+            <views:DirectoryView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ArchiveBoxesViewModel}">
+            <views:ArchiveBoxesView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DocumentViewerViewModel}">
+            <views:DocumentViewerView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ReportsHubViewModel}">
+            <views:ReportsHubView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BarcodeDeliveryViewModel}">
+            <views:BarcodeDeliveryView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ExecutiveKpiViewModel}">
+            <views:ExecutiveKpiView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FeatureScreenPlaceholderViewModel}">
+            <Border Style="{StaticResource TarasolCardStyle}" MaxWidth="560" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="32">
+                <StackPanel HorizontalAlignment="Center">
+                    <controls:EmblemControl EmblemSize="84" ShowTitle="False" />
+                    <TextBlock Text="{Binding TitleAr}" Style="{StaticResource SectionHeadingStyle}" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                    <TextBlock Text="{Binding DescriptionAr}" Style="{StaticResource PageSubtitleStyle}" HorizontalAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- RTL Right Collapsible Navigation Sidebar (#093535) -->
+        <Border Grid.Column="0" Width="{Binding SidebarWidth, FallbackValue=252}" Background="{StaticResource SovereignDeepBrush}" BorderBrush="{StaticResource SovereignDarkestBrush}" BorderThickness="0,0,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Brand Header -->
+                <Border Grid.Row="0" Padding="14,16" BorderBrush="#1AFFFFFF" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:EmblemControl Grid.Column="0" EmblemSize="44" LogoTone="Gold" ShowTitle="False" CustomLogoSource="{Binding CustomLogoSource}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0"
+                                    Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
+                            <TextBlock Text="تـراسـل" FontFamily="{StaticResource AmiriFont}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource SoftGoldBrush}" />
+                            <TextBlock Text="{Binding ActiveHijriYear, StringFormat='السنة النشطة {0}هـ'}" FontSize="11" Foreground="#B4CEC8" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 5 Permission-Filtered Navigation Groups -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,10">
+                    <ItemsControl ItemsSource="{Binding NavigationGroups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="{Binding Title}"
+                                               FontSize="10.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="#8CB0A8"
+                                               Margin="16,4,16,6"
+                                               Visibility="{Binding DataContext.IsSidebarCollapsed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
+                                    <ItemsControl ItemsSource="{Binding Items}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch" Cursor="Hand"
+                                                        Command="{Binding DataContext.NavigateToNavItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Border Padding="12,9" Margin="6,1" CornerRadius="8">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="Transparent" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                                        <Setter Property="Background" Value="#1E6056" />
+                                                                    </DataTrigger>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="Background" Value="#165048" />
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <!-- 3px Royal Gold Active Bar (Right side in RTL) -->
+                                                            <Border Grid.Column="0" Width="3" CornerRadius="2" Margin="0,0,8,0"
+                                                                    Background="{StaticResource RoyalGoldBrush}"
+                                                                    Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                                            <Path Grid.Column="1" Width="16" Height="16" Stretch="Uniform"
+                                                                  Fill="{StaticResource SoftGoldBrush}"
+                                                                  Data="{Binding IconResourceKey, Converter={StaticResource ResourceLookupConverter}}"
+                                                                  Margin="0,0,10,0" VerticalAlignment="Center" />
+                                                            <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="12.5" Foreground="#F3F7F6" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                                       Visibility="{Binding DataContext.IsSidebarCollapsed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
+                                                            <Border Grid.Column="3" Background="{StaticResource RoyalGoldBrush}" CornerRadius="9" Padding="6,1" Margin="8,0,0,0"
+                                                                    Visibility="{Binding BadgeCount, Converter={StaticResource CountToVisibilityConverter}}">
+                                                                <TextBlock Text="{Binding BadgeCount}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource DeepForestBrush}" />
+                                                            </Border>
+                                                        </Grid>
+                                                    </Border>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Bottom Collapse & Connection Strip -->
+                <Border Grid.Row="2" Padding="12" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0">
+                    <Button Style="{StaticResource SecondaryButtonStyle}"
+                            Background="#154D45"
+                            Foreground="{StaticResource SoftGoldBrush}"
+                            BorderBrush="#2C6B61"
+                            Content="طي / توسيع القائمة"
+                            Command="{Binding ToggleSidebarCommand}" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Main Workspace Column -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="66" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="30" />
+            </Grid.RowDefinitions>
+
+            <!-- Topbar -->
+            <Border Grid.Row="0" Background="{StaticResource SurfaceCardBrush}" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="0,0,0,1" Padding="20,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Right Controls (Column 0 in RTL): Quick Jump + New Record -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource SecondaryButtonStyle}"
+                                Content="بحث وانتقال سريع (Ctrl+K)"
+                                Width="230"
+                                Margin="0,0,10,0"
+                                Command="{Binding OpenQuickCommandCommand}" />
+                        <Button Style="{StaticResource PrimaryButtonStyle}"
+                                Content="+ قيد جديد (Ctrl+N)"
+                                Command="{Binding ToggleNewMenuCommand}" />
+                    </StackPanel>
+
+                    <!-- Left Controls (Column 1 in RTL): Server Hijri/Local Clock, Shortcuts, Bell, User Menu -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Server-Clock Display (Isolated from Client OS Clock) -->
+                        <Border Background="{StaticResource WarmMutedBrush}" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,5" Margin="0,0,10,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ServerHijriDateDisplay}" FlowDirection="LeftToRight" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource DeepForestBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="|" Foreground="{StaticResource SandBorderBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding ServerGregorianDateDisplay}" FlowDirection="LeftToRight" FontSize="11.5" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding ServerClockDisplay}" FlowDirection="LeftToRight" FontFamily="Consolas" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource PrimaryForestBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="؟" ToolTip="اختصارات لوحة المفاتيح" Padding="10,6" Margin="0,0,8,0"
+                                Command="{Binding ToggleShortcutsHelpCommand}" />
+
+                        <!-- Notifications Bell -->
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" Margin="0,0,8,0" Command="{Binding ToggleBellCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="15" Height="15" Stretch="Uniform" Fill="{StaticResource PrimaryForestBrush}" Data="{StaticResource IconBell}" />
+                                <Border Background="{StaticResource DangerBrush}" CornerRadius="8" Padding="5,1" Margin="6,0,0,0"
+                                        Visibility="{Binding UnreadNotificationsCount, Converter={StaticResource CountToVisibilityConverter}}">
+                                    <TextBlock Text="{Binding UnreadNotificationsCount}" FontSize="10.5" FontWeight="Bold" Foreground="#FFFFFF" />
+                                </Border>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- User Profile Button -->
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleUserMenuCommand}" Padding="12,6">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="14" Height="14" Stretch="Uniform" Fill="{StaticResource PrimaryForestBrush}" Data="{StaticResource IconUser}" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding UserDisplayName}" FontWeight="SemiBold" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Active Screen Content -->
+            <ContentControl Grid.Row="1" Content="{Binding CurrentScreenViewModel}" Margin="20" />
+
+            <!-- Bottom StatusBar -->
+            <Border Grid.Row="2" Background="{StaticResource WarmMutedBrush}" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="0,1,0,0" Padding="18,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{StaticResource SuccessBrush}" Margin="0,0,6,0" />
+                        <TextBlock Text="متصل بخادم النظام" FontSize="11" Foreground="{StaticResource PrimaryForestBrush}" FontWeight="SemiBold" Margin="0,0,14,0" />
+                        <TextBlock Text="{Binding UserRoleAndDepartment}" FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                               Text="{Binding UserRlsScopeFooter}" FontSize="11" Foreground="{StaticResource MutedGoldBrush}" />
+                </Grid>
+            </Border>
+
+            <!-- Dropdown: New Correspondence Menu (aligned right below '+ قيد جديد' -> Left=Physical Right in RTL) -->
+            <Border Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="260,4,0,0" Width="210"
+                    Style="{StaticResource TarasolCardStyle}" Padding="8"
+                    Visibility="{Binding IsNewMenuOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="قيد وارد جديد" Margin="0,0,0,4"
+                            Command="{Binding ExecuteNewCorrespondenceCommand}" CommandParameter="{x:Static api:CorrespondenceDirection.Inbound}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="قيد صادر جديد" Margin="0,0,0,4"
+                            Command="{Binding ExecuteNewCorrespondenceCommand}" CommandParameter="{x:Static api:CorrespondenceDirection.Outbound}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="مذكرة داخلية"
+                            Command="{Binding ExecuteNewCorrespondenceCommand}" CommandParameter="{x:Static api:CorrespondenceDirection.Internal}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Flyout: Notifications Bell (Right=Physical Left in RTL) -->
+            <Border Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,150,0" Width="340"
+                    Style="{StaticResource TarasolCardStyle}" Padding="14"
+                    Visibility="{Binding IsBellOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="أحدث التنبيهات غير المقروءة" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding RecentBellNotifications}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource WarmMutedBrush}" CornerRadius="6" Padding="8" Margin="0,0,0,6">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding TitleAr}" FontWeight="SemiBold" FontSize="12" />
+                                        <TextBlock Text="{Binding MessageAr}" FontSize="11" TextWrapping="Wrap" Foreground="{StaticResource InkSecondaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="فتح مركز الإشعارات الكامل" Margin="0,4,0,0"
+                            Command="{Binding NavigateToScreenCommand}" CommandParameter="{x:Static svc:AppScreenKey.Notifications}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Flyout: User Menu (Right=Physical Left in RTL) -->
+            <Border Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,20,0" Width="220"
+                    Style="{StaticResource TarasolCardStyle}" Padding="8"
+                    Visibility="{Binding IsUserMenuOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="ملفي وأمان الحساب" Margin="0,0,0,6" Command="{Binding OpenProfileCommand}" />
+                    <Button Style="{StaticResource DangerButtonStyle}" Content="تسجيل الخروج" Command="{Binding SignOutCommand}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Live SignalR Toast Banner (Right=Physical Left in RTL) -->
+            <Border Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="18"
+                    Background="{StaticResource DeepForestBrush}" BorderBrush="{StaticResource RoyalGoldBrush}" BorderThickness="1.5"
+                    CornerRadius="10" Padding="16,10"
+                    Visibility="{Binding LiveToastText, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding LiveToastText}" Foreground="{StaticResource SoftGoldBrush}" FontWeight="SemiBold" />
+            </Border>
+        </Grid>
+
+        <!-- Quick Jump Command Palette (Ctrl+K) -->
+        <Grid Grid.Column="0" Grid.ColumnSpan="2" Background="#80092A26"
+              Visibility="{Binding IsQuickCommandOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource TarasolCardStyle}" Width="520" MaxHeight="440" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="18">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="الانتقال السريع بين الشاشات والأوامر" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}"
+                                     Text="{Binding QuickCommandQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     controls:InputHintHelper.Placeholder="ابحث عن شاشة أو أمر للانتقال السريع..." />
+                        </StackPanel>
+                        <Button Grid.Column="1" VerticalAlignment="Bottom" Style="{StaticResource SecondaryButtonStyle}" Content="إغلاق (Esc)" Command="{Binding CloseQuickCommandCommand}" Margin="10,0,0,0" />
+                    </Grid>
+                    <ListBox ItemsSource="{Binding FilteredQuickCommands}" MaxHeight="330" BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Button Background="Transparent" BorderThickness="0" Padding="8,6" HorizontalContentAlignment="Stretch"
+                                        Command="{Binding DataContext.NavigateToNavItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource DeepForestBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding GroupName}" FontSize="11" Foreground="{StaticResource MutedGoldBrush}" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- Shortcuts & About Help Modal -->
+        <Grid Grid.Column="0" Grid.ColumnSpan="2" Background="#80062424"
+              Visibility="{Binding IsShortcutsHelpOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource TarasolCardStyle}" Width="440" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <controls:EmblemControl EmblemSize="62" LogoTone="Color" ShowTitle="False" />
+                        <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+                            <TextBlock Text="منظومة الإدارة الإلكترونية والأرشفة" FontSize="10.5" Foreground="{StaticResource SatinGoldDarkBrush}" FontWeight="SemiBold" />
+                            <TextBlock Text="نظام تراسل للمراسلات الإدارية" FontSize="13.5" Foreground="{StaticResource SovereignEmeraldBrush}" FontWeight="Bold" />
+                            <TextBlock Text="نظام تراسل — النظام المكتبي للموظفين" FontSize="10.5" Foreground="{StaticResource InkSecondaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <Border Height="1" Background="{StaticResource SatinGoldBrush}" Margin="0,0,0,12" Opacity="0.45" />
+                    <TextBlock Text="اختصارات لوحة المفاتيح" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,10" />
+                    <TextBlock Text="Ctrl + K : نافذة الانتقال السريع بين الشاشات" Margin="0,3" />
+                    <TextBlock Text="Ctrl + N : قائمة قيد جديد (وارد / صادر / داخلي)" Margin="0,3" />
+                    <TextBlock Text="Ctrl + S : حفظ البطاقة المفتوحة حالياً" Margin="0,3" />
+                    <TextBlock Text="Esc : إغلاق النوافذ المنبثقة" Margin="0,3,0,10" />
+                    <Border Background="{StaticResource WarmMutedBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding CurrentVersionDisplay, StringFormat='إصدار التطبيق الحالي: {0}'}" FontWeight="SemiBold" FontSize="12" />
+                                <TextBlock Text="{Binding UpdateStatusMessage}" FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="فحص التحديثات" Command="{Binding CheckUpdatesNowCommand}" Margin="8,0,0,0" />
+                        </Grid>
+                    </Border>
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="إغلاق" Command="{Binding ToggleShortcutsHelpCommand}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Unified Referral Modal Overlay (replaces standalone RoutingDispatch screen — Phase 2) -->
+        <Grid Grid.Column="0" Grid.ColumnSpan="2" Background="#80062424"
+              Visibility="{Binding IsRoutingModalOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource TarasolCardStyle}" MaxWidth="1120" MaxHeight="680" Margin="28" Padding="18" VerticalAlignment="Center" HorizontalAlignment="Stretch">
+                <views:RoutingDispatchView DataContext="{Binding RoutingDispatchVm}" />
+            </Border>
+        </Grid>
+
+        <!-- In-Card Hardware Scanner Modal Overlay (replaces standalone ScannerStaging screen — Phase 3) -->
+        <Grid Grid.Column="0" Grid.ColumnSpan="2" Background="#80062424"
+              Visibility="{Binding IsScannerModalOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource TarasolCardStyle}" MaxWidth="1100" MaxHeight="680" Margin="28" Padding="18" VerticalAlignment="Center" HorizontalAlignment="Stretch">
+                <views:ScannerStagingView DataContext="{Binding ScannerStagingVm}" />
+            </Border>
+        </Grid>
+
+        <!-- Correspondence Arabic Timeline Overlay ("سير المعاملة") -->
+        <Grid Grid.Column="0" Grid.ColumnSpan="2" Background="#80062424"
+              Visibility="{Binding IsTimelineModalOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource TarasolCardStyle}" MaxWidth="1040" MaxHeight="700" Margin="28" Padding="18" VerticalAlignment="Center" HorizontalAlignment="Stretch">
+                <views:CorrespondenceTimelineView DataContext="{Binding TimelineVm}" />
+            </Border>
+        </Grid>
+
+        <!-- Non-blocking Mandatory Update Banner when unsaved work exists -->
+        <Border Grid.Column="0" Grid.ColumnSpan="2" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,68,0,0"
+                Background="#7C2D12" BorderBrush="{StaticResource SatinGoldBrush}" BorderThickness="1.2" CornerRadius="10" Padding="16,10"
+                Visibility="{Binding IsMandatoryUpdateDeferredByUnsavedWork, Converter={StaticResource BoolToVisibilityConverter}}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding UpdateVersionDisplay, StringFormat='تحديث إجباري بانتظارك ({0}) — احفظ عملك غير المحفوظ أولاً ولن يُغلق التطبيق تلقائياً.'}"
+                           Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <Button Style="{StaticResource SecondaryButtonStyle}" Content="الانتقال للتحديث" Command="{Binding OpenDeferredMandatoryUpdateCommand}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Arabic Update Available / Mandatory Modal Overlay -->
+        <Grid Grid.Column="0" Grid.ColumnSpan="2" Background="#90062424"
+              Visibility="{Binding IsUpdatePromptOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource TarasolCardStyle}" Width="490" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24">
+                <StackPanel>
+                    <TextBlock FontFamily="{StaticResource SovereignHeadingFont}" FontSize="16" FontWeight="Bold"
+                               Foreground="{StaticResource SovereignEmeraldBrush}" Margin="0,0,0,6">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="يتوفر تحديث جديد لنظام تراسل" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsUpdateMandatory}" Value="True">
+                                        <Setter Property="Text" Value="تحديث إجباري مطلوب للمتابعة" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="{Binding UpdateVersionDisplay, StringFormat='الإصدار: {0}'}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,10" />
+                    <Border Background="{StaticResource WarmMutedBrush}" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="ملخص التغييرات" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,4" />
+                            <TextBlock Text="{Binding UpdateNotesAr}" TextWrapping="Wrap" FontSize="12.5" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding UpdateStatusMessage}" FontSize="11.5" Foreground="{StaticResource DangerBrush}"
+                               TextWrapping="Wrap" Margin="0,0,0,8"
+                               Visibility="{Binding UpdateStatusMessage, Converter={StaticResource NullToVisibilityConverter}}" />
+                    <StackPanel Visibility="{Binding IsDownloadingUpdate, Converter={StaticResource BoolToVisibilityConverter}}" Margin="0,0,0,12">
+                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding UpdateDownloadPercent}" Height="8" />
+                        <TextBlock Text="{Binding UpdateDownloadPercent, StringFormat='جاري التنزيل... {0}%'}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Style="{StaticResource PrimaryButtonStyle}" Content="حدّث الآن"
+                                IsEnabled="{Binding IsDownloadingUpdate, Converter={StaticResource InverseBoolConverter}}"
+                                Command="{Binding ApplyUpdateNowCommand}" />
+                        <Button Grid.Column="1" Content="لاحقاً" Margin="10,0,0,0"
+                                Command="{Binding DeferUpdateCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsUpdateMandatory}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

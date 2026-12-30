@@ -1,0 +1,112 @@
+<UserControl x:Class="Tarasol.Desktop.Wpf.Views.DirectoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Tarasol.Desktop.Wpf.Views.Controls"
+             FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="دليل الجهات الخارجية والموارد البشرية والقوائم المرجعية" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="إدارة الجهات الخارجية المتعاملة مع الجهة واستعراض الهيكل والقوائم المعتمدة" Style="{StaticResource PageSubtitleStyle}" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,8">
+            <Border Background="{StaticResource ForestTintBrush}" BorderBrush="{StaticResource PrimaryForestBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding SuccessMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource PrimaryForestBrush}" />
+            </Border>
+            <Border Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" />
+            </Border>
+        </StackPanel>
+
+        <TabControl Grid.Row="2">
+            <TabItem Header="دليل الجهات الخارجية">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="330" />
+                    </Grid.ColumnDefinitions>
+
+                    <DockPanel Grid.Column="0">
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="بحث باسم الجهة أو الرمز" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource TarasolTextBoxStyle}"
+                                         Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                         controls:InputHintHelper.Placeholder="ابحث باسم الجهة أو رمزها..." />
+                            </StackPanel>
+                            <Button Grid.Column="1" VerticalAlignment="Bottom" Style="{StaticResource PrimaryButtonStyle}" Content="بحث" Margin="8,0" Command="{Binding LoadCommand}" />
+                            <Button Grid.Column="2" VerticalAlignment="Bottom" Style="{StaticResource GoldButtonStyle}" Content="+ جهة جديدة"
+                                    Visibility="{Binding CanManageDirectory, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    Command="{Binding StartNewEntityCommand}" />
+                        </Grid>
+                        <DataGrid ItemsSource="{Binding ExternalEntities}" SelectedItem="{Binding SelectedEntity}" Style="{StaticResource TarasolDataGridStyle}" AutoGenerateColumns="False" IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="الرمز" Binding="{Binding Code}" Width="125" />
+                                <DataGridTextColumn Header="اسم الجهة" Binding="{Binding NameAr}" Width="*" />
+                                <DataGridTextColumn Header="النوع" Binding="{Binding EntityTypeAr}" Width="140" />
+                                <DataGridTextColumn Header="المحافظة" Binding="{Binding GovernorateAr}" Width="120" />
+                                <DataGridCheckBoxColumn Header="نشطة" Binding="{Binding IsActive, Mode=OneWay}" Width="65" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+
+                    <Border Grid.Column="2" Style="{StaticResource TarasolCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="بيانات الجهة الخارجية" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,10" />
+                            <TextBlock Text="رمز الجهة *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding EditCode}" controls:InputHintHelper.Placeholder="مثال: EXT-MOJ" Margin="0,0,0,8" />
+                            <TextBlock Text="الاسم الرسمي *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding EditName}" controls:InputHintHelper.Placeholder="مثال: الجهة الخارجية" Margin="0,0,0,8" />
+                            <TextBlock Text="التصنيف" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding EditType}" controls:InputHintHelper.Placeholder="مثال: جهة خارجية / مؤسسة / فرع" Margin="0,0,0,8" />
+                            <TextBlock Text="المحافظة" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding EditGovernorate}" controls:InputHintHelper.Placeholder="مثال: المنطقة الوسطى" Margin="0,0,0,8" />
+                            <TextBlock Text="الهاتف" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding EditPhone}" controls:InputHintHelper.Placeholder="مثال: 01-202300" Margin="0,0,0,8" />
+                            <CheckBox Content="جهة نشطة للتعامل" IsChecked="{Binding EditIsActive}" Margin="0,4,0,14" />
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Content="حفظ الجهة الخارجية"
+                                    Visibility="{Binding CanManageDirectory, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    Command="{Binding SaveEntityCommand}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="دليل الموظفين">
+                <DataGrid ItemsSource="{Binding Employees}" Style="{StaticResource TarasolDataGridStyle}" AutoGenerateColumns="False" IsReadOnly="True" Margin="10">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="الرقم الوظيفي" Binding="{Binding EmployeeNumber}" Width="110" />
+                        <DataGridTextColumn Header="الاسم الكامل" Binding="{Binding FullNameAr}" Width="*" />
+                        <DataGridTextColumn Header="المسمى الوظيفي" Binding="{Binding JobTitleAr}" Width="200" />
+                        <DataGridTextColumn Header="الإدارة" Binding="{Binding DepartmentNameAr}" Width="180" />
+                        <DataGridTextColumn Header="القسم" Binding="{Binding SectionNameAr}" Width="160" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="القوائم المرجعية">
+                <DataGrid ItemsSource="{Binding Lookups}" Style="{StaticResource TarasolDataGridStyle}" AutoGenerateColumns="False" IsReadOnly="True" Margin="10">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="التصنيف" Binding="{Binding Category, Converter={StaticResource LookupCategoryToArabicConverter}}" Width="170" />
+                        <DataGridTextColumn Header="الرمز" Binding="{Binding Code}" Width="130" />
+                        <DataGridTextColumn Header="الاسم العربي" Binding="{Binding NameAr}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

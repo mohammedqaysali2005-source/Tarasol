@@ -1,0 +1,72 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <FontFamily x:Key="AlexandriaFont">pack://application:,,,/Tarasol.Desktop.Wpf;component/Assets/Fonts/#Alexandria</FontFamily>
+    <FontFamily x:Key="AlexandriaMediumFont">pack://application:,,,/Tarasol.Desktop.Wpf;component/Assets/Fonts/#Alexandria Medium</FontFamily>
+    <FontFamily x:Key="AlexandriaSemiBoldFont">pack://application:,,,/Tarasol.Desktop.Wpf;component/Assets/Fonts/#Alexandria SemiBold</FontFamily>
+    <FontFamily x:Key="AmiriFont">pack://application:,,,/Tarasol.Desktop.Wpf;component/Assets/Fonts/#Amiri</FontFamily>
+    <FontFamily x:Key="SovereignHeadingFont">Noto Kufi Arabic, pack://application:,,,/Tarasol.Desktop.Wpf;component/Assets/Fonts/#Alexandria SemiBold</FontFamily>
+    <FontFamily x:Key="SovereignBodyFont">IBM Plex Sans Arabic, Noto Sans Arabic, pack://application:,,,/Tarasol.Desktop.Wpf;component/Assets/Fonts/#Alexandria</FontFamily>
+    <FontFamily x:Key="SovereignDocumentFont">Noto Naskh Arabic, pack://application:,,,/Tarasol.Desktop.Wpf;component/Assets/Fonts/#Amiri</FontFamily>
+
+    <Style TargetType="Window">
+        <Setter Property="FontFamily" Value="{StaticResource AlexandriaFont}" />
+        <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}" />
+        <Setter Property="FlowDirection" Value="RightToLeft" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+    </Style>
+
+    <Style x:Key="PageTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AlexandriaFont}" />
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource DeepForestBrush}" />
+        <Setter Property="TextAlignment" Value="Left" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+
+    <Style x:Key="PageSubtitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AlexandriaFont}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{StaticResource InkSecondaryBrush}" />
+        <Setter Property="TextAlignment" Value="Left" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="0,2,0,0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="SectionHeadingStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AlexandriaSemiBoldFont}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryForestBrush}" />
+        <Setter Property="TextAlignment" Value="Left" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AlexandriaMediumFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource InkSecondaryBrush}" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+        <Setter Property="TextAlignment" Value="Left" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style x:Key="AmiriOfficialHeadingStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AmiriFont}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryForestBrush}" />
+        <Setter Property="TextAlignment" Value="Left" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style x:Key="RegistryNumberTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryForestBrush}" />
+    </Style>
+</ResourceDictionary>

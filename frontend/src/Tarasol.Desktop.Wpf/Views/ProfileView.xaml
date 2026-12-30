@@ -1,0 +1,263 @@
+<UserControl x:Class="Tarasol.Desktop.Wpf.Views.ProfileView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Tarasol.Desktop.Wpf.Views.Controls"
+             FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="الملف الشخصي وأمان الحساب" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="استعراض البيانات الوظيفية، الصلاحيات الفعّالة (للقراءة فقط)، وسياسة كلمة المرور" Style="{StaticResource PageSubtitleStyle}" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,10">
+            <Border Background="{StaticResource ForestTintBrush}" BorderBrush="{StaticResource PrimaryForestBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8"
+                    Visibility="{Binding SuccessMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource PrimaryForestBrush}" />
+            </Border>
+            <Border Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,4,0,0"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" />
+            </Border>
+        </StackPanel>
+
+        <TabControl Grid.Row="2" SelectedIndex="{Binding SelectedTabIndex}">
+            <!-- Tab 1: Job Data & Read-Only Effective Permissions -->
+            <TabItem Header="البيانات الوظيفية والصلاحيات">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="340" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource TarasolCardStyle}">
+                            <StackPanel>
+                                <Border Width="76" Height="76" CornerRadius="38" Background="{StaticResource PrimaryForestBrush}" HorizontalAlignment="Center" Margin="0,6,0,12">
+                                    <TextBlock Text="{Binding UserInitials}" Foreground="{StaticResource SoftGoldBrush}" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="{Binding Profile.FullNameAr}" Style="{StaticResource SectionHeadingStyle}" HorizontalAlignment="Center" />
+                                <TextBlock Text="{Binding Profile.JobTitleAr}" Style="{StaticResource PageSubtitleStyle}" HorizontalAlignment="Center" Margin="0,2,0,12" />
+
+                                <Border Background="{StaticResource WarmMutedBrush}" CornerRadius="8" Padding="12" Margin="0,6,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Profile.RoleNameAr, StringFormat='الدور المعتمد: {0}'}" FontSize="12" Margin="0,2" />
+                                        <TextBlock Text="{Binding Profile.DepartmentNameAr, StringFormat='الإدارة: {0}'}" FontSize="12" Margin="0,2" />
+                                        <TextBlock Text="{Binding RlsScopeLabel, StringFormat='نطاق الرؤية: {0}'}" FontSize="12" Margin="0,2" />
+                                        <TextBlock Text="{Binding ClearanceLabel, StringFormat='تصريح السرية: {0}'}" FontSize="12" Margin="0,2" />
+                                        <Border Background="{StaticResource ForestTintBrush}" BorderBrush="{StaticResource RoyalGoldBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="0,6,0,0">
+                                            <TextBlock Text="{Binding Profile.ForensicTraceCode, StringFormat='البصمة الجنائية (DLP): {0}'}" FontFamily="Consolas" FontWeight="Bold" FontSize="12" Foreground="{StaticResource PrimaryForestBrush}" />
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="السنوات الهجرية المخولة:" Style="{StaticResource FieldLabelStyle}" Margin="0,12,0,4" />
+                                <ItemsControl ItemsSource="{Binding AllowedYears}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{StaticResource SoftGoldBrush}" CornerRadius="6" Padding="8,3" Margin="2">
+                                                <TextBlock Text="{Binding StringFormat='{}{0}هـ'}" FontWeight="SemiBold" Foreground="{StaticResource DeepForestBrush}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource TarasolCardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="مصفوفة الصلاحيات الفعالة (محسوبة من الخادم — للقراءة فقط)" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,10" />
+                                <ItemsControl ItemsSource="{Binding PermissionsList}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{StaticResource ForestTintBrush}" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="4">
+                                                <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" Foreground="{StaticResource PrimaryForestBrush}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Tab 2: Change Password & 4-Bar Strength -->
+            <TabItem Header="تغيير كلمة المرور">
+                <Border Style="{StaticResource TarasolCardStyle}" MaxWidth="520" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12">
+                    <StackPanel>
+                        <TextBlock Text="تحديث كلمة المرور" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,12" />
+                        <TextBlock Text="كلمة المرور الحالية" Style="{StaticResource FieldLabelStyle}" />
+                        <PasswordBox Style="{StaticResource TarasolPasswordBoxStyle}" FlowDirection="LeftToRight"
+                                     controls:InputHintHelper.Placeholder="أدخل كلمة المرور الحالية..."
+                                     controls:PasswordBoxHelper.BoundPassword="{Binding CurrentPassword, Mode=TwoWay}" Margin="0,0,0,10" />
+
+                        <TextBlock Text="كلمة المرور الجديدة (6 خانات على الأقل)" Style="{StaticResource FieldLabelStyle}" />
+                        <PasswordBox Style="{StaticResource TarasolPasswordBoxStyle}" FlowDirection="LeftToRight"
+                                     controls:InputHintHelper.Placeholder="6 خانات على الأقل (حروف أو أرقام أو خليط)..."
+                                     controls:PasswordBoxHelper.BoundPassword="{Binding NewPassword, Mode=TwoWay}" Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Height="4" CornerRadius="2" Margin="2,0" Background="{Binding PasswordStrengthScore, Converter={StaticResource PasswordScoreBarBrushConverter}, ConverterParameter=1}" />
+                            <Border Grid.Column="1" Height="4" CornerRadius="2" Margin="2,0" Background="{Binding PasswordStrengthScore, Converter={StaticResource PasswordScoreBarBrushConverter}, ConverterParameter=2}" />
+                            <Border Grid.Column="2" Height="4" CornerRadius="2" Margin="2,0" Background="{Binding PasswordStrengthScore, Converter={StaticResource PasswordScoreBarBrushConverter}, ConverterParameter=3}" />
+                            <Border Grid.Column="3" Height="4" CornerRadius="2" Margin="2,0" Background="{Binding PasswordStrengthScore, Converter={StaticResource PasswordScoreBarBrushConverter}, ConverterParameter=4}" />
+                        </Grid>
+                        <TextBlock Text="{Binding PasswordStrengthLabel}" FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,0,0,10" />
+
+                        <TextBlock Text="تأكيد كلمة المرور الجديدة" Style="{StaticResource FieldLabelStyle}" />
+                        <PasswordBox Style="{StaticResource TarasolPasswordBoxStyle}" FlowDirection="LeftToRight"
+                                     controls:InputHintHelper.Placeholder="أعد إدخال كلمة المرور الجديدة..."
+                                     controls:PasswordBoxHelper.BoundPassword="{Binding ConfirmPassword, Mode=TwoWay}" Margin="0,0,0,14" />
+
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="حفظ كلمة المرور الجديدة" Command="{Binding ChangePasswordCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <!-- Tab 3: Notification Preferences -->
+            <TabItem Header="تفضيلات الإشعارات">
+                <Border Style="{StaticResource TarasolCardStyle}" MaxWidth="520" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12">
+                    <StackPanel>
+                        <TextBlock Text="تفضيلات التنبيه الفوري" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,12" />
+                        <CheckBox Content="تنبيه فوري عند ورود إحالة جديدة" IsChecked="{Binding PrefNewRouting}" Margin="0,6" />
+                        <CheckBox Content="تنبيه عند إضافة رد أو ملاحظة رسمية" IsChecked="{Binding PrefReplies}" Margin="0,6" />
+                        <CheckBox Content="تحذيرات اقتراب وتجاوز مهلة الإنجاز" IsChecked="{Binding PrefSlaWarnings}" Margin="0,6" />
+                        <CheckBox Content="إشعارات اقتراب انتهاء صلاحية الوثائق" IsChecked="{Binding PrefDocExpiring}" Margin="0,6" />
+                        <CheckBox Content="تشغيل صوت تنبيه خفيف داخل المحطة" IsChecked="{Binding PrefSoundEnabled}" Margin="0,6,0,14" />
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="حفظ التفضيلات" Command="{Binding SaveLocalNotificationPreferencesCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="التوقيع الإلكتروني والختم">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Certificate & Stamp Status -->
+                        <Border Grid.Column="0" Style="{StaticResource TarasolCardStyle}" VerticalAlignment="Top" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="شهادة التوقيع الإلكتروني" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,8" />
+                                <Border Background="{StaticResource ForestTintBrush}" CornerRadius="8" Padding="10,7" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding SignatureStatusDisplay}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryForestBrush}" TextWrapping="Wrap" />
+                                </Border>
+
+                                <TextBlock Text="الرقم التسلسلي للشهادة" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource TarasolTextBoxStyle}" FlowDirection="LeftToRight" Text="{Binding SignatureProfile.CertificateSerial, Mode=OneWay}" IsReadOnly="True" Background="{StaticResource WarmMutedBrush}" Margin="0,0,0,8" />
+
+                                <TextBlock Text="الصفة المعتمدة للطباعة" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding SignatureProfile.PrintedTitleAr, Mode=OneWay}" IsReadOnly="True" Background="{StaticResource WarmMutedBrush}" Margin="0,0,0,8" />
+
+                                <TextBlock Text="الختم الرسمي المرتبط" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBlock Text="{Binding SignatureProfile.OfficialStampNameAr, TargetNullValue='بدون ختم رسمي مرتبط'}" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap" />
+                                <Border Background="#FFFFFF" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8" MinHeight="82"
+                                        Visibility="{Binding OfficialStampPreview, Converter={StaticResource NullToVisibilityConverter}}">
+                                    <Image Source="{Binding OfficialStampPreview}" Height="74" Stretch="Uniform" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- InkCanvas Visual Signature + Signing PIN Change -->
+                        <StackPanel Grid.Column="2">
+                            <Border Style="{StaticResource TarasolCardStyle}" Margin="0,0,0,12" Padding="14">
+                                <StackPanel>
+                                    <TextBlock Text="التوقيع المرئي المفرّغ (InkCanvas / PNG)" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,4" />
+                                    <TextBlock Text="ارسم توقيعك مباشرة بالماوس أو القلم الرقمي أو ارفع صورة توقيع مفرّغة الخلفية؛ يتم إزالة الخلفية وحفظه مشفّراً." Foreground="{StaticResource InkSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="190" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource PrimaryForestBrush}" BorderThickness="1.5" CornerRadius="8" Height="118">
+                                            <InkCanvas x:Name="SignatureInkCanvas" FlowDirection="LeftToRight" Background="Transparent">
+                                                <InkCanvas.DefaultDrawingAttributes>
+                                                    <DrawingAttributes Color="#111827" Width="2.8" Height="2.8" FitToCurve="True" />
+                                                </InkCanvas.DefaultDrawingAttributes>
+                                            </InkCanvas>
+                                        </Border>
+
+                                        <Border Grid.Column="2" Background="{StaticResource ParchmentBgBrush}" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8" Height="118">
+                                            <Grid>
+                                                <TextBlock Text="المعاينة المحفوظة" HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" />
+                                                <Image Source="{Binding VisualSignaturePreview}" Margin="0,18,0,0" Stretch="Uniform" />
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+
+                                    <WrapPanel>
+                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="مسح اللوحة" Margin="0,0,8,0" Click="ClearSignatureCanvas_Click" />
+                                        <Button Style="{StaticResource GoldButtonStyle}" Content="حفظ التوقيع المرسوم" Margin="0,0,8,0" Click="SaveInkSignature_Click" />
+                                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="رفع صورة توقيع PNG" Command="{Binding UploadVisualSignatureFromFileCommand}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource TarasolCardStyle}" Padding="16,12">
+                                <StackPanel>
+                                    <TextBlock Text="تغيير رمز التوقيع الشخصي (PIN)" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,4" />
+                                    <TextBlock Text="مطلوب عند تفعيل الحساب لأول مرة أو لإعادة تعيين رمز التوقيع (6 إلى 12 خانة)." Foreground="{StaticResource InkSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="رمز PIN الحالي / المؤقت *" Style="{StaticResource FieldLabelStyle}" />
+                                            <PasswordBox Style="{StaticResource TarasolPasswordBoxStyle}"
+                                                         controls:InputHintHelper.Placeholder="الرمز الحالي أو المؤقت..."
+                                                         controls:PasswordBoxHelper.BoundPassword="{Binding CurrentSigningPin, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="رمز PIN الجديد (6-12) *" Style="{StaticResource FieldLabelStyle}" />
+                                            <PasswordBox Style="{StaticResource TarasolPasswordBoxStyle}"
+                                                         controls:InputHintHelper.Placeholder="6 إلى 12 خانة..."
+                                                         controls:PasswordBoxHelper.BoundPassword="{Binding NewSigningPin, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="تأكيد رمز PIN الجديد *" Style="{StaticResource FieldLabelStyle}" />
+                                            <PasswordBox Style="{StaticResource TarasolPasswordBoxStyle}"
+                                                         controls:InputHintHelper.Placeholder="أعد إدخال الرمز..."
+                                                         controls:PasswordBoxHelper.BoundPassword="{Binding ConfirmSigningPin, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Button Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Content="تحديث رمز التوقيع وتفعيل الشهادة" Command="{Binding ChangeSigningPinCommand}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

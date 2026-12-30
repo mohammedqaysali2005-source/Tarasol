@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppInstaller Uri="https://tarasol.local/install/Tarasol.Desktop.appinstaller"
+              Version="2.0.0.0"
+              xmlns="http://schemas.microsoft.com/appx/appinstaller/2021">
+  <MainPackage Name="Tarasol.Desktop"
+               Publisher="CN=Tarasol Correspondence System"
+               Version="2.0.0.0"
+               ProcessorArchitecture="x64"
+               Uri="https://tarasol.local/install/Tarasol.Desktop_2.0.0.0_x64.msix" />
+  <UpdateSettings>
+    <OnLaunch HoursBetweenUpdateChecks="0" ShowPrompt="false" UpdateBlocksActivation="false" />
+    <AutomaticBackgroundTask />
+    <ForceUpdateFromAnyVersion>true</ForceUpdateFromAnyVersion>
+  </UpdateSettings>
+</AppInstaller>

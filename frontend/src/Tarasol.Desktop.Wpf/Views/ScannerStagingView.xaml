@@ -1,0 +1,137 @@
+<UserControl x:Class="Tarasol.Desktop.Wpf.Views.ScannerStagingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:api="clr-namespace:Tarasol.Desktop.Wpf.Api"
+             xmlns:controls="clr-namespace:Tarasol.Desktop.Wpf.Views.Controls"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             FlowDirection="RightToLeft">
+    <UserControl.Resources>
+        <ObjectDataProvider x:Key="ScanModeValues" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters><x:Type TypeName="api:AttachmentScanMode" /></ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="مسح ضوئي وإرفاق بالمستند" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{Binding TargetHeaderDisplay}" Style="{StaticResource PageSubtitleStyle}" />
+                <WrapPanel Margin="0,8,0,0" VerticalAlignment="Center">
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="استكشاف الماسحات" Margin="0,2,8,2" Command="{Binding DiscoverScannersCommand}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="استيراد صور / ملفات" Margin="0,2,8,2" Command="{Binding ImportFilesFromDiskCommand}" />
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="مسح صفحة" Margin="0,2,8,2" Command="{Binding AcquireFromHardwareCommand}" />
+                </WrapPanel>
+            </StackPanel>
+            <Button Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource SecondaryButtonStyle}" Content="إلغاء" Command="{Binding CloseModalCommand}" />
+        </Grid>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,8">
+            <Border Background="{StaticResource ForestTintBrush}" BorderBrush="{StaticResource PrimaryForestBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding SuccessMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource PrimaryForestBrush}" />
+            </Border>
+            <Border Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" />
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="290" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Scan Settings & Save -->
+            <Border Grid.Column="0" Style="{StaticResource TarasolCardStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="إعدادات المسح والحفظ" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,10" />
+
+                        <TextBlock Text="جهاز المسح المتصل" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Name" controls:InputHintHelper.Placeholder="اختر الماسح الضوئي..." Margin="0,0,0,10" />
+
+                        <TextBlock Text="دقة المسح (نقطة/بوصة)" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding DpiOptions}" SelectedItem="{Binding SelectedDpi}" Margin="0,0,0,10" />
+
+                        <TextBlock Text="نمط اللون" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding ColorModes}" SelectedItem="{Binding SelectedColorMode}" Margin="0,0,0,10">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={StaticResource ColorModeToArabicConverter}}" TextAlignment="Left" HorizontalAlignment="Stretch" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <TextBlock Text="طريقة الحفظ" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding Source={StaticResource ScanModeValues}}" SelectedItem="{Binding SelectedScanMode}" Margin="0,0,0,16">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={StaticResource AttachmentScanModeToArabicConverter}}" TextAlignment="Left" HorizontalAlignment="Stretch" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="حفظ" Padding="18,10" Command="{Binding AttachDirectlyToCorrespondenceCommand}" />
+                        <TextBlock Text="يمكنك حذف أو تدوير أو إعادة ترتيب الصفحات قبل الضغط على حفظ." FontSize="11" Foreground="{StaticResource MutedGoldBrush}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Preview & Page Strip (delete allowed before save only) -->
+            <Border Grid.Column="2" Style="{StaticResource TarasolCardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="130" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding ScannedPages.Count, StringFormat='الصفحات الممسوحة للمعاينة ({0})'}" Style="{StaticResource SectionHeadingStyle}" VerticalAlignment="Center" />
+                        <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="تدوير 90°" Padding="10,4" MinHeight="32" Margin="0,2,6,2" Command="{Binding RotateSelected90Command}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="تقديم للأعلى" Padding="10,4" MinHeight="32" Margin="0,2,6,2" Command="{Binding MoveSelectedUpCommand}" />
+                            <Button Style="{StaticResource DangerButtonStyle}" Content="حذف الصفحة" Padding="10,4" MinHeight="32" Margin="0,2" Command="{Binding RemoveSelectedPageCommand}" />
+                        </WrapPanel>
+                    </Grid>
+
+                    <Border Grid.Row="1" Background="{StaticResource WarmMutedBrush}" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+                        <Image Source="{Binding SelectedPage.Thumbnail}" FlowDirection="LeftToRight" Stretch="Uniform" />
+                    </Border>
+
+                    <ListBox Grid.Row="2" ItemsSource="{Binding ScannedPages}" SelectedItem="{Binding SelectedPage}" Margin="0,10,0,0" BorderBrush="{StaticResource SandBorderBrush}">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="6" Margin="4" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="1" CornerRadius="6" Background="#FFFFFF">
+                                    <StackPanel Width="78">
+                                        <Image Source="{Binding Thumbnail}" FlowDirection="LeftToRight" Height="68" Stretch="Uniform" />
+                                        <TextBlock Text="{Binding PageNumber, StringFormat='صفحة {0}'}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

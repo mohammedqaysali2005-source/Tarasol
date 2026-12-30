@@ -1,0 +1,193 @@
+<UserControl x:Class="Tarasol.Desktop.Wpf.Views.RoutingDispatchView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Tarasol.Desktop.Wpf.Views.Controls"
+             FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="إحالة وتوجيه المعاملة" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="اختر نوع الإحالة ثم الجهات المستلمة — ستظهر لك شاشة مراجعة ومعاينة للمرفقات قبل التأكيد النهائي." Style="{StaticResource PageSubtitleStyle}" />
+            </StackPanel>
+            <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource SecondaryButtonStyle}" Content="إغلاق" Command="{Binding CloseModalCommand}" />
+        </Grid>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,8">
+            <Border Background="{StaticResource ForestTintBrush}" BorderBrush="{StaticResource PrimaryForestBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding SuccessMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource PrimaryForestBrush}" />
+            </Border>
+            <Border Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Org Tree -->
+            <Border Grid.Column="0" Style="{StaticResource TarasolCardStyle}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock Text="الجهات والموظفون" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,6" />
+                        <TextBlock Text="بحث في الإدارات والأقسام" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource TarasolTextBoxStyle}"
+                                 Text="{Binding TreeSearch, UpdateSourceTrigger=PropertyChanged}"
+                                 controls:InputHintHelper.Placeholder="ابحث باسم الإدارة أو القسم أو الموظف..." Margin="0,0,0,6" />
+                        <Button Style="{StaticResource GoldButtonStyle}" Content="تحديد جميع الإدارات (للاطلاع)" Command="{Binding SelectAllDepartmentsAsCircularCommand}" />
+                    </StackPanel>
+
+                    <TreeView ItemsSource="{Binding FilteredTree}" SelectedItemChanged="OnOrgTreeSelectedItemChanged" BorderThickness="0">
+                        <TreeView.ItemTemplate>
+                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                <StackPanel Orientation="Horizontal" Margin="2">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource DeepForestBrush}" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding Subtitle, StringFormat='({0})'}" FontSize="11" Foreground="{StaticResource MutedGoldBrush}" />
+                                </StackPanel>
+                            </HierarchicalDataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+                </DockPanel>
+            </Border>
+
+            <!-- Controls & Targets -->
+            <Border Grid.Column="2" Style="{StaticResource TarasolCardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="130" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="المعاملة المحددة" Style="{StaticResource FieldLabelStyle}" />
+                            <Border Background="{StaticResource WarmMutedBrush}" CornerRadius="8" Padding="10,8" BorderBrush="{StaticResource PrimaryForestBrush}" BorderThickness="1">
+                                <TextBlock Text="{Binding TargetHeaderDisplay}" FontWeight="SemiBold" Foreground="{StaticResource DeepForestBrush}" TextTrimming="CharacterEllipsis" />
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="نوع الإحالة *" Style="{StaticResource FieldLabelStyle}" />
+                            <ComboBox Style="{StaticResource TarasolComboBoxStyle}"
+                                      ItemsSource="{Binding AvailableModes}"
+                                      SelectedValuePath="Mode"
+                                      SelectedValue="{Binding SelectedMode}"
+                                      DisplayMemberPath="TitleAr" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="المهلة (أيام عمل)" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding StepWorkdays, UpdateSourceTrigger=PropertyChanged}" controls:InputHintHelper.Placeholder="مثال: 5" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="1" Style="{StaticResource WarmPanelStyle}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{Binding SelectedModeDescription}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource DeepForestBrush}" Margin="0,0,0,8" TextWrapping="Wrap" />
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="التوجيه أو الشرح" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox Style="{StaticResource TarasolTextBoxStyle}"
+                                             Text="{Binding InstructionText, UpdateSourceTrigger=PropertyChanged}"
+                                             controls:InputHintHelper.Placeholder="اكتب التعليمات أو المطلوب من الجهة..." />
+                                </StackPanel>
+                                <Button Grid.Column="2" VerticalAlignment="Bottom" Style="{StaticResource PrimaryButtonStyle}" Content="+ إضافة الجهة"
+                                        Command="{Binding AddSelectedTreeNodeToBatchCommand}" />
+                            </Grid>
+                            <TextBlock Text="{Binding CalculatedDueDisplay}" FontSize="11.5" Foreground="{StaticResource PrimaryForestBrush}" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding StagedTargets}" Style="{StaticResource TarasolDataGridStyle}" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="الإدارة" Binding="{Binding DepartmentNameAr}" Width="170" />
+                            <DataGridTextColumn Header="القسم" Binding="{Binding SectionNameAr}" Width="130" />
+                            <DataGridTextColumn Header="الموظف" Binding="{Binding EmployeeNameAr}" Width="150" />
+                            <DataGridTextColumn Header="التوجيه" Binding="{Binding Instruction}" Width="*" />
+                            <DataGridTextColumn Header="المهلة (أيام)" Binding="{Binding Workdays}" Width="90" />
+                            <DataGridTemplateColumn Header="إزالة" Width="75">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource DangerButtonStyle}" Content="حذف" Padding="8,3" FontSize="11"
+                                                Command="{Binding DataContext.RemoveStagedTargetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Grid Grid.Row="3" Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="تنبيه: لا يمكن سحب الإحالة بعد تأكيد إرسالها، وستنتهي مسؤوليتك فور الإرسال." Foreground="{StaticResource MutedGoldBrush}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}" Content="مراجعة ومعاينة قبل الإرسال"
+                                Command="{Binding OpenConfirmStepCommand}" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Mandatory Review & Attachment Preview Confirmation Modal (No Withdrawal) -->
+        <Grid Grid.Row="0" Grid.RowSpan="3" Background="#90062424"
+              Visibility="{Binding IsConfirmStepOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource TarasolCardStyle}" Width="560" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="22">
+                <StackPanel>
+                    <TextBlock Text="مراجعة الإحالة ومعاينة المرفقات قبل التأكيد" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,8" />
+                    <Border Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,12">
+                        <TextBlock Text="تنبيه مهم: لا يمكن سحب الإحالة بعد التأكيد، وتنتهي مسؤوليتك عنها فوراً." Foreground="{StaticResource DangerBrush}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </Border>
+                    <TextBlock Text="{Binding TargetHeaderDisplay, StringFormat='المعاملة: {0}'}" FontWeight="SemiBold" Margin="0,0,0,4" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SelectedModeTitle, StringFormat='نوع الإحالة: {0}'}" Foreground="{StaticResource PrimaryForestBrush}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding ConfirmTargetsSummary, StringFormat='الجهات المختارة: {0}'}" Margin="0,0,0,10" TextWrapping="Wrap" />
+
+                    <TextBlock Text="المرفقات المضمنة مع المعاملة:" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,4" />
+                    <Border Background="{StaticResource WarmMutedBrush}" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,14" MaxHeight="140">
+                        <StackPanel>
+                            <TextBlock Text="لا توجد مرفقات محفوظة حالياً على هذه المعاملة." Foreground="{StaticResource InkSecondaryBrush}" FontSize="12"
+                                       Visibility="{Binding PreviewAttachments.Count, Converter={StaticResource CountToVisibilityConverter}, ConverterParameter=Invert}" />
+                            <ItemsControl ItemsSource="{Binding PreviewAttachments}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                                            <TextBlock Text="• " FontWeight="Bold" />
+                                            <TextBlock Text="{Binding OriginalFileName}" FontWeight="SemiBold" Margin="0,0,8,0" />
+                                            <TextBlock Text="{Binding PageCount, StringFormat='({0} صفحة)'}" Foreground="{StaticResource InkSecondaryBrush}" FontSize="11.5" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="تأكيد وإرسال نهائي" Margin="0,0,8,0" Command="{Binding DispatchBatchCommand}" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="رجوع للتعديل" Command="{Binding CancelConfirmStepCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

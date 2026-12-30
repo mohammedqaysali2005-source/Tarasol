@@ -1,0 +1,116 @@
+<UserControl x:Class="Tarasol.Desktop.Wpf.Views.DocumentViewerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Tarasol.Desktop.Wpf.Views.Controls"
+             FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="عارض الوثائق المشفّرة والعلامة المائية" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="عرض آمن داخل التطبيق دون حفظ على الجهاز، مع ختم مائي أمني وتسجيل كل عملية اطلاع أو طباعة" Style="{StaticResource PageSubtitleStyle}" />
+                <TextBlock Text="{Binding ActiveDocumentTitle, StringFormat='المستند الحالي: {0}'}" FontSize="12" FontWeight="SemiBold"
+                           Foreground="{StaticResource PrimaryForestBrush}" Margin="0,4,0,0"
+                           Visibility="{Binding ActiveDocumentTitle, Converter={StaticResource NullToVisibilityConverter}}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Viewer Toolbar -->
+        <Border Grid.Row="1" Style="{StaticResource WarmPanelStyle}" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="المعاملة (رقم القيد)" Style="{StaticResource FieldLabelStyle}" />
+                    <ComboBox Style="{StaticResource TarasolComboBoxStyle}"
+                              ItemsSource="{Binding Correspondences}"
+                              SelectedItem="{Binding SelectedCorrespondence}"
+                              DisplayMemberPath="RegistryNumber"
+                              controls:InputHintHelper.Placeholder="اختر المعاملة..." />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="المرفق / الملف" Style="{StaticResource FieldLabelStyle}" />
+                    <ComboBox Style="{StaticResource TarasolComboBoxStyle}"
+                              ItemsSource="{Binding Attachments}"
+                              SelectedItem="{Binding SelectedAttachment}"
+                              DisplayMemberPath="OriginalFileName"
+                              controls:InputHintHelper.Placeholder="اختر المرفق..." />
+                </StackPanel>
+
+                <WrapPanel Grid.Column="4" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="تكبير +" Padding="8,4" MinHeight="38" Margin="0,2,4,0" Command="{Binding ZoomInCommand}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="تصغير -" Padding="8,4" MinHeight="38" Margin="0,2,4,0" Command="{Binding ZoomOutCommand}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="الحجم الأصلي" Padding="8,4" MinHeight="38" Margin="0,2,4,0" Command="{Binding ResetZoomCommand}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="تدوير 90°" Padding="8,4" MinHeight="38" Margin="0,2,8,0" Command="{Binding Rotate90Command}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="السابق" Padding="8,4" MinHeight="38" Margin="0,2,4,0" Command="{Binding PrevPageCommand}" />
+                    <TextBlock Text="{Binding PageCounterDisplay}" VerticalAlignment="Center" Margin="6,2" FontWeight="SemiBold" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="التالي" Padding="8,4" MinHeight="38" Margin="0,2,8,0" Command="{Binding NextPageCommand}" />
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="طباعة موثّقة" Padding="10,4" MinHeight="38" Margin="0,2,0,0"
+                            Visibility="{Binding CanPrint, Converter={StaticResource BoolToVisibilityConverter}}"
+                            Command="{Binding PrintCurrentCommand}" />
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- Viewport with Live Diagonal Watermark -->
+        <Border Grid.Row="2" Background="#1D2A27" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+            <Grid>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="24">
+                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Grid.LayoutTransform>
+                            <TransformGroup>
+                                <ScaleTransform ScaleX="{Binding ZoomScale}" ScaleY="{Binding ZoomScale}" />
+                                <RotateTransform Angle="{Binding RotationAngle}" />
+                            </TransformGroup>
+                        </Grid.LayoutTransform>
+                        <Image Source="{Binding RenderedPageImage}" FlowDirection="LeftToRight" Stretch="None" />
+                    </Grid>
+                </ScrollViewer>
+
+                <!-- Anti-Crop Full-Surface Tiled Diagonal Security Watermark Overlay -->
+                <Rectangle IsHitTestVisible="False" Opacity="{Binding WatermarkOpacity}">
+                    <Rectangle.Fill>
+                        <VisualBrush TileMode="Tile" Viewport="0,0,260,180" ViewportUnits="Absolute">
+                            <VisualBrush.RelativeTransform>
+                                <RotateTransform Angle="-28" CenterX="0.5" CenterY="0.5" />
+                            </VisualBrush.RelativeTransform>
+                            <VisualBrush.Visual>
+                                <Border Padding="24,14" Background="#160D3A34" CornerRadius="6" BorderBrush="{StaticResource LightGoldBrush}" BorderThickness="0.7">
+                                    <TextBlock Text="{Binding WatermarkText}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource SoftGoldBrush}" />
+                                </Border>
+                            </VisualBrush.Visual>
+                        </VisualBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+            </Grid>
+        </Border>
+
+        <!-- Integrity Hash Footer -->
+        <Border Grid.Row="3" Background="{StaticResource WarmMutedBrush}" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,6" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding VerifiedSha256Display}" FontFamily="Consolas" FontSize="11.5" Foreground="{StaticResource PrimaryForestBrush}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource PrimaryForestBrush}" FontWeight="SemiBold" FontSize="11.5" Margin="0,0,10,0"
+                               Visibility="{Binding SuccessMessage, Converter={StaticResource NullToVisibilityConverter}}" />
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" FontSize="11.5"
+                               Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

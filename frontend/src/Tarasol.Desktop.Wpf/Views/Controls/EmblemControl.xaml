@@ -1,0 +1,52 @@
+<UserControl x:Class="Tarasol.Desktop.Wpf.Views.Controls.EmblemControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="RootControl"
+             FlowDirection="RightToLeft">
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+        <!-- Sovereign Official Emblem with Respectful Clear Space -->
+        <Grid Width="{Binding EmblemSize, ElementName=RootControl}"
+              Height="{Binding EmblemSize, ElementName=RootControl}"
+              HorizontalAlignment="Center">
+            <!-- Subtle specular gold halo when AnimateGlow is enabled -->
+            <Ellipse x:Name="ShimmerRing"
+                     Margin="-4"
+                     IsHitTestVisible="False"
+                     Opacity="0.18">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#E6C982" Offset="0" />
+                        <GradientStop Color="#00E6C982" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <!-- Official Transparent Logo (preserves LeftToRight so emblem is never mirrored) -->
+            <Image x:Name="LogoImage"
+                   FlowDirection="LeftToRight"
+                   Stretch="Uniform"
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   Margin="4"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Optional Official Calligraphic Title -->
+        <StackPanel Margin="0,8,0,0"
+                    HorizontalAlignment="Center"
+                    Visibility="{Binding ShowTitle, ElementName=RootControl, Converter={StaticResource BoolToVisibilityConverter}}">
+            <TextBlock Text="تـراسـل"
+                       FontFamily="{StaticResource AmiriFont}"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       Foreground="{Binding TitleForeground, ElementName=RootControl}"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding SubtitleText, ElementName=RootControl}"
+                       FontFamily="{StaticResource AlexandriaMediumFont}"
+                       FontSize="12"
+                       Foreground="{Binding SubtitleForeground, ElementName=RootControl}"
+                       HorizontalAlignment="Center"
+                       Margin="0,2,0,0" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,124 @@
+<UserControl x:Class="Tarasol.Desktop.Wpf.Views.ArchiveBoxesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Tarasol.Desktop.Wpf.Views.Controls"
+             FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="أرشيف الصناديق وتصدير حزم الحفظ الموثقة" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="إدارة صناديق الحفظ الورقي والإلكتروني، تسكين المعاملات، وتصدير حزم الأرشفة الموثقة رقمياً" Style="{StaticResource PageSubtitleStyle}" />
+            <WrapPanel Margin="0,10,0,0" VerticalAlignment="Center">
+                <Button Style="{StaticResource SecondaryButtonStyle}" Content="الصناديق المادية" Margin="0,2,8,2" Command="{Binding SwitchArchiveModeCommand}" CommandParameter="boxes" />
+                <Button Style="{StaticResource SecondaryButtonStyle}" Content="المجلدات الموضوعية" Margin="0,2,8,2" Command="{Binding SwitchArchiveModeCommand}" CommandParameter="folders" />
+                <Button Style="{StaticResource SecondaryButtonStyle}" Content="طباعة فهرس الصندوق" Margin="0,2,8,2" Command="{Binding PrintBoxIndexCommand}" />
+                <Button Style="{StaticResource GoldButtonStyle}" Content="تصدير حزمة أرشفة آمنة" Margin="0,2,8,2"
+                        Visibility="{Binding CanExportArchive, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Command="{Binding ExportVerifiedZipCommand}" />
+            </WrapPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,8">
+            <Border Background="{StaticResource ForestTintBrush}" BorderBrush="{StaticResource PrimaryForestBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding SuccessMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource PrimaryForestBrush}" />
+            </Border>
+            <Border Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" />
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="340" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource TarasolCardStyle}" Padding="0">
+                <Grid>
+                    <DataGrid ItemsSource="{Binding Boxes}" SelectedItem="{Binding SelectedBox}" Style="{StaticResource TarasolDataGridStyle}" AutoGenerateColumns="False" IsReadOnly="True"
+                              Visibility="{Binding ShowFoldersTab, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="رقم الصندوق" Binding="{Binding BoxNumber}" Width="140" />
+                            <DataGridTextColumn Header="العنوان" Binding="{Binding TitleAr}" Width="*" />
+                            <DataGridTextColumn Header="السنة الهجرية" Binding="{Binding HijriYear}" Width="95" />
+                            <DataGridTextColumn Header="الموقع والرف" Binding="{Binding ShelfLocation}" Width="130" />
+                            <DataGridTextColumn Header="المودع" Binding="{Binding StoredCount}" Width="75" />
+                            <DataGridTextColumn Header="السعة" Binding="{Binding Capacity}" Width="70" />
+                            <DataGridTextColumn Header="الإتلاف المجدول" Binding="{Binding DisposalScheduledYearHijri}" Width="105" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <DataGrid ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}" Style="{StaticResource TarasolDataGridStyle}" AutoGenerateColumns="False" IsReadOnly="True"
+                              Visibility="{Binding ShowFoldersTab, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="الرمز" Binding="{Binding Code}" Width="130" />
+                            <DataGridTextColumn Header="اسم المجلد الموضوعي" Binding="{Binding NameAr}" Width="*" />
+                            <DataGridTextColumn Header="الإدارة المالكة" Binding="{Binding DepartmentNameAr}" Width="170" />
+                            <DataGridTextColumn Header="سنوات الحفظ" Binding="{Binding DefaultRetentionYears}" Width="105" />
+                            <DataGridTextColumn Header="المعاملات المودعة" Binding="{Binding RecordCount}" Width="115" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource TarasolCardStyle}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="تسكين معاملة في الصندوق المحدد" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,8" />
+                            <TextBlock Text="المعاملة" Style="{StaticResource FieldLabelStyle}" />
+                            <ComboBox Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding Correspondences}" SelectedItem="{Binding SelectedCorrespondenceToAssign}" DisplayMemberPath="RegistryNumber" controls:InputHintHelper.Placeholder="اختر المعاملة..." Margin="0,0,0,8" />
+                            <TextBlock Text="رمز الملف الأرشيفي" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding AssignFileCode}" controls:InputHintHelper.Placeholder="مثال: FILE-1448-01" Margin="0,0,0,8" />
+                            <TextBlock Text="المجلد الموضوعي (اختياري)" Style="{StaticResource FieldLabelStyle}" />
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0" Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}" DisplayMemberPath="NameAr" controls:InputHintHelper.Placeholder="بدون مجلد (اختياري)..." />
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="مسح" Padding="8,4" Margin="6,0,0,0" Command="{Binding ClearSelectedFolderCommand}" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource PrimaryButtonStyle}" Content="تسكين في الصندوق" Margin="0,0,6,0" Command="{Binding AssignCorrespondenceCommand}" />
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="عارض الوثائق" Command="{Binding OpenViewerForSelectedCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource TarasolCardStyle}" Visibility="{Binding CanManageArchive, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Text="إنشاء صندوق أرشيفي جديد" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,8" />
+                            <TextBlock Text="رقم الصندوق *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding NewBoxNumber}" controls:InputHintHelper.Placeholder="مثال: BOX-1448-01" Margin="0,0,0,8" />
+                            <TextBlock Text="وصف المحتوى *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding NewBoxTitle}" controls:InputHintHelper.Placeholder="مثال: مراسلات الشؤون الإدارية 1448" Margin="0,0,0,8" />
+                            <TextBlock Text="الإدارة المالكة" Style="{StaticResource FieldLabelStyle}" />
+                            <ComboBox Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding Departments}" SelectedValue="{Binding NewBoxDepartmentId}" SelectedValuePath="Id" DisplayMemberPath="NameAr" controls:InputHintHelper.Placeholder="اختر الإدارة..." Margin="0,0,0,8" />
+                            <TextBlock Text="موقع الرف" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding NewBoxShelfLocation}" controls:InputHintHelper.Placeholder="مثال: ممر 2 - رف ب" Margin="0,0,0,12" />
+                            <Button Style="{StaticResource GoldButtonStyle}" Content="إنشاء الصندوق الأرشيفي" Command="{Binding CreateBoxCommand}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource TarasolCardStyle}" Margin="0,12,0,0" Visibility="{Binding CanManageArchive, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Text="إنشاء مجلد موضوعي جديد" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,8" />
+                            <TextBlock Text="رمز المجلد *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding NewFolderCode}" controls:InputHintHelper.Placeholder="مثال: FLD-DOCS-01" Margin="0,0,0,8" />
+                            <TextBlock Text="اسم المجلد الموضوعي *" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding NewFolderNameAr}" controls:InputHintHelper.Placeholder="مثال: الملفات والقرارات" Margin="0,0,0,12" />
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Content="إنشاء المجلد الموضوعي" Command="{Binding CreateFolderCommand}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

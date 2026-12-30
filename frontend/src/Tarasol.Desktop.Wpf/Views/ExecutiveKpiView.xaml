@@ -1,0 +1,40 @@
+<UserControl x:Class="Tarasol.Desktop.Wpf.Views.ExecutiveKpiView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="280" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="مؤشرات الأداء والاختناقات عبر الإدارات" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="متوسط أزمنة المعالجة بالساعات ومعدلات التأخر لقيادة الجهة ومديري الإدارات" Style="{StaticResource PageSubtitleStyle}" />
+            </StackPanel>
+            <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource SecondaryButtonStyle}" Content="تحديث المؤشرات" Command="{Binding LoadCommand}" />
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource TarasolCardStyle}" Margin="0,0,0,14">
+            <lvc:CartesianChart FlowDirection="LeftToRight" Series="{Binding DepartmentSeries}" YAxes="{Binding YAxes}" XAxes="{Binding XAxes}" />
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource TarasolCardStyle}" Padding="0">
+            <DataGrid ItemsSource="{Binding AnalyticsRows}" Style="{StaticResource TarasolDataGridStyle}" AutoGenerateColumns="False" IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="الإدارة" Binding="{Binding DepartmentNameAr}" Width="*" />
+                    <DataGridTextColumn Header="إجمالي المعاملات" Binding="{Binding TotalCount}" Width="140" />
+                    <DataGridTextColumn Header="المتأخرة عن المهلة" Binding="{Binding OverdueCount}" Width="140" />
+                    <DataGridTextColumn Header="متوسط الانقضاء (ساعة)" Binding="{Binding AvgElapsedHours}" Width="160" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

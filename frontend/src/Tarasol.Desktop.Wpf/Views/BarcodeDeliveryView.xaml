@@ -1,0 +1,153 @@
+<UserControl x:Class="Tarasol.Desktop.Wpf.Views.BarcodeDeliveryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Tarasol.Desktop.Wpf.Views.Controls"
+             FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="الباركود الحراري، التحقق الرقمي، والتسليم الجماعي" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="توليد الرموز الشريطية ورمز التحقق الموقّع، وطباعة الملصقات الحرارية وفحص أصالة الوثائق" Style="{StaticResource PageSubtitleStyle}" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,8">
+            <Border Background="{StaticResource ForestTintBrush}" BorderBrush="{StaticResource PrimaryForestBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding SuccessMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource PrimaryForestBrush}" />
+            </Border>
+            <Border Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" />
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Mode 1: Barcode, QR & Thermal ZPL -->
+            <Border Grid.Column="0" Style="{StaticResource TarasolCardStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="1. ملصقات الباركود والطباعة الحرارية" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,10" />
+
+                        <TextBlock Text="المعاملة" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding Correspondences}" SelectedItem="{Binding SelectedCorrespondence}" DisplayMemberPath="RegistryNumber" controls:InputHintHelper.Placeholder="اختر المعاملة..." Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="مقاس الملصق الحراري" Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding LabelSizes}" SelectedItem="{Binding SelectedSizeCode}" controls:InputHintHelper.Placeholder="اختر المقاس...">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource LabelSizeToArabicConverter}}" TextAlignment="Left" HorizontalAlignment="Stretch" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="الطابعة الحرارية (نظام ويندوز)" Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox Style="{StaticResource TarasolComboBoxStyle}" ItemsSource="{Binding InstalledPrinters}" SelectedItem="{Binding SelectedPrinterName}" controls:InputHintHelper.Placeholder="اختر الطابعة..." />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Background="{StaticResource WarmMutedBrush}" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="12" HorizontalAlignment="Center">
+                                <TextBlock Text="الرمز الشريطي القياسي" HorizontalAlignment="Center" FontSize="11" Margin="0,0,0,6" />
+                                <Image Source="{Binding Code128Image}" FlowDirection="LeftToRight" Height="80" Stretch="Uniform" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="12" HorizontalAlignment="Center">
+                                <TextBlock Text="رمز التحقق الموقّع رقمياً" HorizontalAlignment="Center" FontSize="11" Margin="0,0,0,6" />
+                                <Image Source="{Binding QrImage}" FlowDirection="LeftToRight" Width="110" Height="110" Stretch="Uniform" />
+                            </StackPanel>
+                        </Grid>
+
+                        <WrapPanel Margin="0,0,0,10">
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Content="طباعة ملصق حراري مباشرة" Margin="0,0,6,6" Command="{Binding PrintZplToSpoolerCommand}" />
+                            <Button Style="{StaticResource GoldButtonStyle}" Content="حفظ ملف الطباعة الحرارية" Margin="0,0,6,6" Command="{Binding SaveZplFileCommand}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="تحديث" Margin="0,0,0,6" Command="{Binding RefreshBarcodesCommand}" />
+                        </WrapPanel>
+
+                        <TextBlock Text="معاينة أوامر الطابعة الحرارية" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding ZplPreviewText, Mode=OneWay}" IsReadOnly="True"
+                                 FlowDirection="LeftToRight" TextAlignment="Left" FontFamily="Consolas" FontSize="11" Height="110" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Mode 2: Keyboard-Wedge Batch QR Scanner & Delivery Manifest -->
+            <Border Grid.Column="2" Style="{StaticResource TarasolCardStyle}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <TextBlock Text="2. التسليم الجماعي وفحص أصالة الوثيقة" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,8" />
+                        <TextBlock Text="وجّه قارئ الباركود هنا أو الصق رمز التحقق ثم اضغط إدخال للتحقق الفوري:" Style="{StaticResource FieldLabelStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Style="{StaticResource TarasolTextBoxStyle}" FlowDirection="LeftToRight" TextAlignment="Left" Text="{Binding QrScannerInput, UpdateSourceTrigger=PropertyChanged}" controls:InputHintHelper.Placeholder="امسح أو الصق رمز التحقق QR...">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding VerifyScannedQrCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}" Content="فحص وتحقق" Margin="8,0,0,0" Command="{Binding VerifyScannedQrCommand}" />
+                        </Grid>
+                        <TextBlock Text="{Binding LastScanFeedback}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PrimaryForestBrush}" Margin="0,8,0,0" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <Border Background="{StaticResource WarmMutedBrush}" BorderBrush="{StaticResource SandBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,8">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="3. التحقق من صحة ملف PDF موقّع إلكترونياً" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource DeepForestBrush}" />
+                                        <TextBlock Text="{Binding VerifiedPdfFileName, TargetNullValue='اختر ملف PDF للتحقق من التوقيع وعدم تعديله'}" FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}" Content="فحص ملف PDF موقّع" Command="{Binding VerifyUploadedSignedPdfCommand}" />
+                                </Grid>
+                                <Border Background="{StaticResource ForestTintBrush}" CornerRadius="6" Padding="8,6" Margin="0,8,0,0"
+                                        Visibility="{Binding DocumentVerificationResult, Converter={StaticResource NullToVisibilityConverter}}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding DocumentVerificationSummary}" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="12" />
+                                        <TextBlock Text="{Binding DocumentVerificationResult.DocumentSha256, StringFormat='SHA-256: {0}'}" FontFamily="Consolas" FontSize="10.5" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <Button Style="{StaticResource GoldButtonStyle}" Content="توليد كشف التسليم الجماعي (PDF)"
+                                Command="{Binding ExportDeliveryManifestPdfCommand}" />
+                    </StackPanel>
+
+                    <DataGrid ItemsSource="{Binding ScannedBatch}" Style="{StaticResource TarasolDataGridStyle}" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="رقم القيد" Binding="{Binding RegistryNumber}" Width="140" />
+                            <DataGridCheckBoxColumn Header="سليم" Binding="{Binding IsValid, Mode=OneWay}" Width="55" />
+                            <DataGridTextColumn Header="نتيجة الفحص" Binding="{Binding MessageAr}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

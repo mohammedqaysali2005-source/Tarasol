@@ -1,0 +1,46 @@
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+*.cache
+TestResults/
+*.trx
+
+# Node / Vite / Nitro
+node_modules/
+.output/
+.wrangler/
+dist/
+dist-ssr/
+*.local
+
+# Local runtime data & secrets
+AppData/
+*.mdf
+*.ldf
+*.bak
+*.pfx
+*.p12
+*.key
+*.pem
+.env
+.env.*
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+
+# Release packages & installers
+dist-release/
+frontend/packaging/inno/out/
+
+# Runtime logs & generated sample reports
+*.log
+report-samples/
+
+# OS / IDE
+.vs/
+.idea/
+Thumbs.db
+.DS_Store
+admin-panel/.lovable/

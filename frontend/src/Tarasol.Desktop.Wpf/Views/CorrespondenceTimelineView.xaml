@@ -1,0 +1,173 @@
+<UserControl x:Class="Tarasol.Desktop.Wpf.Views.CorrespondenceTimelineView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Tarasol.Desktop.Wpf.Views.Controls"
+             FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="سير المعاملة" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{Binding Timeline.Subject}" Style="{StaticResource PageSubtitleStyle}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource SecondaryButtonStyle}" Content="تحديث" Margin="0,0,8,0" Command="{Binding RefreshCommand}" />
+                <Button Style="{StaticResource SecondaryButtonStyle}" Content="إغلاق" Command="{Binding CloseCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Where is it now banner + contextual action buttons -->
+        <Border Grid.Row="1" Style="{StaticResource TarasolCardStyle}" Margin="0,0,0,10" Background="{StaticResource ForestTintBrush}" BorderBrush="{StaticResource PrimaryForestBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Timeline.RegistryNumber, StringFormat='رقم القيد: {0}'}" FontWeight="Bold" Foreground="{StaticResource DeepForestBrush}" FontSize="13" />
+                    <TextBlock Text="{Binding Timeline.CurrentStateSummaryAr}" FontWeight="SemiBold" FontSize="15" Foreground="{StaticResource PrimaryForestBrush}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    <TextBlock Text="تنبيه: توجد خطوة متأخرة عن المهلة المحددة." Foreground="{StaticResource DangerBrush}" FontWeight="Bold" FontSize="12" Margin="0,4,0,0"
+                               Visibility="{Binding Timeline.IsOverdue, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </StackPanel>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="إحالة" Margin="4,2"
+                            Visibility="{Binding Timeline.CanActAsHolder, Converter={StaticResource BoolToVisibilityConverter}}"
+                            Command="{Binding OpenNewRoutingCommand}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="تكليف موظف داخلي" Margin="4,2"
+                            Visibility="{Binding Timeline.CanAssignInternally, Converter={StaticResource BoolToVisibilityConverter}}"
+                            Command="{Binding OpenInternalAssignmentCommand}" />
+                    <Button Style="{StaticResource GoldButtonStyle}" Content="رد" Margin="4,2"
+                            Visibility="{Binding Timeline.CanReply, Converter={StaticResource BoolToVisibilityConverter}}"
+                            Command="{Binding OpenReplyModalCommand}" />
+                    <Button Style="{StaticResource DangerButtonStyle}" Content="إرجاع إلى المُحيل" Margin="4,2"
+                            Visibility="{Binding Timeline.CanReturn, Converter={StaticResource BoolToVisibilityConverter}}"
+                            Command="{Binding OpenReturnModalCommand}" />
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="أرشفة المعاملة" Margin="4,2"
+                            Visibility="{Binding Timeline.CanArchiveElectronic, Converter={StaticResource BoolToVisibilityConverter}}"
+                            Command="{Binding ArchiveElectronicCommand}" />
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="أرشفة نسختي" Margin="4,2"
+                            Visibility="{Binding Timeline.CanArchiveInfoCopy, Converter={StaticResource BoolToVisibilityConverter}}"
+                            Command="{Binding ArchiveInfoCopyCommand}" />
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="2" Margin="0,0,0,8">
+            <Border Background="{StaticResource ForestTintBrush}" BorderBrush="{StaticResource PrimaryForestBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding SuccessMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource PrimaryForestBrush}" />
+            </Border>
+            <Border Background="{StaticResource DangerBgBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+
+        <!-- Chronological Arabic Timeline -->
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Steps}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource TarasolCardStyle}" Margin="0,0,0,10" Padding="14"
+                                BorderThickness="0,0,4,0" BorderBrush="{StaticResource PrimaryForestBrush}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                        <TextBlock Text="{Binding SequenceOrder, StringFormat='#{0}'}" FontWeight="Bold" Foreground="{StaticResource MutedGoldBrush}" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding RoutingModeLabelAr}" FontWeight="Bold" Foreground="{StaticResource DeepForestBrush}" Margin="0,0,10,0" />
+                                        <TextBlock Text="{Binding StatusLabelAr}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryForestBrush}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding SentHijriDate}" Foreground="{StaticResource InkSecondaryBrush}" FontSize="11.5" />
+                                </Grid>
+
+                                <TextBlock Margin="0,6,0,2" TextWrapping="Wrap">
+                                    <Run Text="من: " FontWeight="SemiBold" />
+                                    <Run Text="{Binding FromNameAr}" />
+                                    <Run Text="{Binding FromDepartmentNameAr, StringFormat=' ({0})'}" Foreground="{StaticResource InkSecondaryBrush}" />
+                                    <Run Text="   ←   إلى: " FontWeight="SemiBold" />
+                                    <Run Text="{Binding ToNameAr}" />
+                                    <Run Text="{Binding ToDepartmentNameAr, StringFormat=' ({0})'}" Foreground="{StaticResource InkSecondaryBrush}" />
+                                </TextBlock>
+
+                                <TextBlock Text="{Binding ActedOnBehalfOfNameAr, StringFormat='تم الإجراء بالإنابة عن: {0}'}" FontSize="11.5" Foreground="{StaticResource MutedGoldBrush}" FontWeight="SemiBold"
+                                           Visibility="{Binding ActedOnBehalfOfNameAr, Converter={StaticResource NullToVisibilityConverter}}" />
+
+                                <TextBlock Text="{Binding InstructionText, StringFormat='التوجيه: {0}'}" Margin="0,4,0,2" TextWrapping="Wrap" />
+
+                                <WrapPanel Margin="0,4,0,0">
+                                    <TextBlock Text="{Binding SentAtUtc, Converter={StaticResource UtcToLocalDateTimeConverter}, StringFormat='تاريخ الإرسال: {0}'}" FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,0,14,0" />
+                                    <TextBlock Text="{Binding ReceivedAtUtc, Converter={StaticResource UtcToLocalDateTimeConverter}, StringFormat='الاستلام: {0}'}" FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,0,14,0"
+                                               Visibility="{Binding ReceivedAtUtc, Converter={StaticResource NullToVisibilityConverter}}" />
+                                    <TextBlock Text="{Binding ReceivedByNameAr, StringFormat='المستلم: {0}'}" FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,0,14,0"
+                                               Visibility="{Binding ReceivedByNameAr, Converter={StaticResource NullToVisibilityConverter}}" />
+                                    <TextBlock Text="{Binding ArchivedCopyAtUtc, Converter={StaticResource UtcToLocalDateTimeConverter}, StringFormat='تاريخ أرشفة النسخة: {0}'}" FontSize="11" Foreground="{StaticResource PrimaryForestBrush}"
+                                               Visibility="{Binding ArchivedCopyAtUtc, Converter={StaticResource NullToVisibilityConverter}}" />
+                                </WrapPanel>
+
+                                <Border Background="{StaticResource WarmMutedBrush}" CornerRadius="6" Padding="8,6" Margin="0,6,0,0"
+                                        Visibility="{Binding ReplyText, Converter={StaticResource NullToVisibilityConverter}}">
+                                    <TextBlock Text="{Binding ReplyText, StringFormat='الرد: {0}'}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                </Border>
+                                <Border Background="{StaticResource DangerBgBrush}" CornerRadius="6" Padding="8,6" Margin="0,6,0,0"
+                                        Visibility="{Binding ReturnReason, Converter={StaticResource NullToVisibilityConverter}}">
+                                    <TextBlock Text="{Binding ReturnReason, StringFormat='سبب الإرجاع: {0}'}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Reply Modal -->
+        <Grid Grid.Row="0" Grid.RowSpan="4" Background="#80062424"
+              Visibility="{Binding IsReplyModalOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource TarasolCardStyle}" Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="22">
+                <StackPanel>
+                    <TextBlock Text="تسجيل الرد وإرساله" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,8" />
+                    <TextBlock Text="نص الرد *" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding ReplyText, UpdateSourceTrigger=PropertyChanged}"
+                             controls:InputHintHelper.Placeholder="اكتب الرد الرسمي على الإحالة..."
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" VerticalContentAlignment="Top" Margin="0,0,0,12" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="إرسال الرد" Margin="0,0,8,0" Command="{Binding SubmitReplyCommand}" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="إلغاء" Command="{Binding CancelReplyCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Return Modal -->
+        <Grid Grid.Row="0" Grid.RowSpan="4" Background="#80062424"
+              Visibility="{Binding IsReturnModalOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource TarasolCardStyle}" Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="22">
+                <StackPanel>
+                    <TextBlock Text="إرجاع المعاملة إلى المُحيل" Style="{StaticResource SectionHeadingStyle}" Margin="0,0,0,8" />
+                    <TextBlock Text="ستعود المسؤولية أساسيةً إلى من أحال المعاملة إليك تحديداً." Foreground="{StaticResource MutedGoldBrush}" FontSize="12" Margin="0,0,0,8" TextWrapping="Wrap" />
+                    <TextBlock Text="سبب الإرجاع *" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Style="{StaticResource TarasolTextBoxStyle}" Text="{Binding ReturnReason, UpdateSourceTrigger=PropertyChanged}"
+                             controls:InputHintHelper.Placeholder="اذكر سبب إرجاع المعاملة..."
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="88" VerticalContentAlignment="Top" Margin="0,0,0,12" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button Style="{StaticResource DangerButtonStyle}" Content="تأكيد الإرجاع" Margin="0,0,8,0" Command="{Binding SubmitReturnCommand}" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="إلغاء" Command="{Binding CancelReturnCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
